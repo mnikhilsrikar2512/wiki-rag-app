@@ -1,142 +1,118 @@
-```markdown
 # Wiki RAG App
 
-<p align="center">
-  <strong>A Retrieval-Augmented Generation (RAG) API using FastAPI and Wikipedia</strong>
-</p>
+A Retrieval-Augmented Generation (RAG) API built with FastAPI that retrieves knowledge from Wikipedia and generates context-aware AI responses.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg">
-  <img src="https://img.shields.io/badge/FastAPI-High%20Performance-green">
-  <img src="https://img.shields.io/badge/Architecture-RAG-orange">
-  <img src="https://img.shields.io/badge/Status-Active-success">
-  <img src="https://img.shields.io/badge/License-MIT-lightgrey">
-</p>
+This project demonstrates how modern AI systems combine semantic search, vector embeddings, and large language models to produce more accurate and grounded answers.
+
+Instead of relying only on model training data, the system retrieves relevant information from Wikipedia and uses that context to generate the final response.
 
 ---
 
-## Overview
+## Project Overview
 
-**Wiki RAG App** is an AI-powered question answering API that uses **Retrieval-Augmented Generation (RAG)** to provide accurate answers based on information retrieved from Wikipedia.
+Traditional language models answer questions based only on the data they were trained on. This can lead to hallucinations or outdated information.
 
-Instead of relying purely on a language model’s internal knowledge, the system retrieves relevant information from Wikipedia, embeds it into vector space, and provides that context to the language model before generating an answer.
+Retrieval-Augmented Generation (RAG) solves this problem by retrieving relevant external knowledge before generating an answer.
 
-This approach significantly improves **accuracy, factual grounding, and explainability**.
+This application implements a Wikipedia-powered RAG pipeline with the following workflow:
 
----
-
-## Key Features
-
-- High-performance **FastAPI REST API**
-- **Retrieval-Augmented Generation (RAG)** architecture
-- **Wikipedia document retrieval**
-- **Vector embeddings for semantic search**
-- Context-aware answer generation
-- Modular and extensible architecture
-- Easily integrable with **web apps, mobile apps, or enterprise APIs**
-
----
-
-## Architecture
-
-```
-
-User Query
-│
-▼
+User Question
+↓
 FastAPI Endpoint
-│
-▼
+↓
 Wikipedia Content Retrieval
-│
-▼
-Text Processing & Chunking
-│
-▼
-Embedding Model
-│
-▼
-Vector Database
-│
-▼
+↓
+Text Chunking
+↓
+Vector Embeddings
+↓
 Similarity Search
-│
-▼
+↓
 LLM Context Injection
-│
-▼
-Generated Answer
+↓
+Generated Response
 
-```
+This approach improves response accuracy and allows AI systems to reference real knowledge sources.
+
+---
+
+## Features
+
+* High-performance FastAPI API
+* Wikipedia knowledge retrieval
+* Semantic search using vector embeddings
+* Context-aware answer generation
+* Modular and extensible architecture
+* Easy integration with web applications and APIs
+* Scalable design for production systems
 
 ---
 
 ## Project Structure
 
 ```
-
-wiki-rag-app/
+wiki-rag-app
 │
-├── app/
+├── app
 │   ├── main.py
-│   │   └── FastAPI application entry point
+│   │   FastAPI application entry point
 │   │
 │   ├── rag_pipeline.py
-│   │   └── Core RAG retrieval and generation pipeline
+│   │   Retrieval and generation logic
 │   │
 │   ├── embeddings.py
-│   │   └── Embedding model configuration
+│   │   Embedding model configuration
 │   │
 │   ├── vector_store.py
-│   │   └── Vector database initialization
+│   │   Vector database setup
 │   │
 │   └── wiki_loader.py
-│       └── Wikipedia data retrieval module
+│       Wikipedia document retrieval
 │
 ├── requirements.txt
+│   Project dependencies
+│
 ├── README.md
+│   Project documentation
+│
 └── .gitignore
-
-````
+    Git ignored files
+```
 
 ---
 
 ## Installation
 
-### 1. Clone the Repository
+### Step 1 — Clone the repository
 
-```bash
+```
 git clone https://github.com/mnikhilsrikar2512/wiki-rag-app.git
 cd wiki-rag-app
-````
+```
 
----
+### Step 2 — Create a virtual environment
 
-### 2. Create a Virtual Environment
-
-```bash
+```
 python -m venv venv
 ```
 
-Activate the environment.
+### Step 3 — Activate the environment
 
-#### Mac / Linux
+**Mac / Linux**
 
-```bash
+```
 source venv/bin/activate
 ```
 
-#### Windows
+**Windows**
 
-```bash
+```
 venv\Scripts\activate
 ```
 
----
+### Step 4 — Install dependencies
 
-### 3. Install Dependencies
-
-```bash
+```
 pip install -r requirements.txt
 ```
 
@@ -144,19 +120,19 @@ pip install -r requirements.txt
 
 ## Running the Application
 
-Start the FastAPI development server:
+Start the FastAPI server
 
-```bash
+```
 uvicorn app.main:app --reload
 ```
 
-The application will be available at:
+The API will be available at
 
 ```
 http://127.0.0.1:8000
 ```
 
-Interactive API documentation (Swagger UI):
+Interactive API documentation
 
 ```
 http://127.0.0.1:8000/docs
@@ -164,7 +140,7 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## API Reference
+## API Usage
 
 ### Endpoint
 
@@ -172,21 +148,17 @@ http://127.0.0.1:8000/docs
 POST /ask
 ```
 
----
+### Request Example
 
-### Request Body
-
-```json
+```
 {
   "question": "Who invented the telephone?"
 }
 ```
 
----
+### Response Example
 
-### Response
-
-```json
+```
 {
   "answer": "Alexander Graham Bell is widely credited with inventing the telephone.",
   "sources": ["Wikipedia"]
@@ -197,62 +169,45 @@ POST /ask
 
 ## Technology Stack
 
-| Technology            | Purpose                        |
-| --------------------- | ------------------------------ |
-| Python                | Core programming language      |
-| FastAPI               | High-performance API framework |
-| Wikipedia API         | Knowledge source               |
-| Vector Embeddings     | Semantic similarity search     |
-| Vector Database       | Efficient document retrieval   |
-| Large Language Models | Answer generation              |
+* Python — Core programming language
+* FastAPI — High performance API framework
+* Wikipedia API — Knowledge source
+* Vector embeddings — Semantic search
+* Vector database — Efficient similarity search
+* Large Language Models — Context-aware response generation
 
 ---
 
-## Use Cases
-
-The architecture can be extended for multiple real-world applications:
+## Example Use Cases
 
 * AI knowledge assistants
 * Enterprise document search
 * Internal company knowledge bases
-* AI research assistants
-* Educational Q&A platforms
-* Customer support automation
-* Intelligent chatbots
+* Research assistants
+* Educational Q&A systems
+* Customer support AI tools
+* AI chatbots with grounded knowledge
 
 ---
 
-## Performance Considerations
+## Future Improvements
 
-The system can be further optimized using:
-
-* Redis caching
-* Precomputed embeddings
-* Hybrid search (keyword + vector)
-* Batch document indexing
+* Redis caching for faster responses
+* Hybrid search (vector + keyword)
 * Streaming responses
-
----
-
-## Future Enhancements
-
-Planned improvements include:
-
-* Docker containerization
 * Authentication and rate limiting
-* Multi-source document retrieval
+* Multiple knowledge sources
+* Docker containerization
 * Frontend user interface
-* Production deployment configuration
-* Observability and logging
-* Scalable vector databases
+* Cloud deployment support
 
 ---
 
 ## Deployment Options
 
-The application can be deployed using:
+This application can be deployed using modern cloud infrastructure such as:
 
-* Docker
+* Docker containers
 * AWS EC2
 * Azure App Service
 * Google Cloud Run
@@ -266,24 +221,9 @@ Contributions are welcome.
 
 1. Fork the repository
 2. Create a new branch
-
-```bash
-git checkout -b feature/your-feature
-```
-
 3. Commit your changes
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push to your branch
-
-```bash
-git push origin feature/your-feature
-```
-
-5. Open a Pull Request
+4. Push the branch
+5. Create a Pull Request
 
 ---
 
@@ -299,13 +239,3 @@ This project is distributed under the **MIT License**.
 
 GitHub
 [https://github.com/mnikhilsrikar2512](https://github.com/mnikhilsrikar2512)
-
----
-
-## Acknowledgements
-
-* FastAPI for high-performance API development
-* Wikipedia for providing open knowledge
-* Open-source AI communities advancing RAG architectures
-
----
