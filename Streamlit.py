@@ -8,14 +8,14 @@ st.set_page_config(
     layout="centered"
 )
 
-st.markdown("""
+st.markdown(f"""
 # WikiRAG
 A lightweight Retrieval-Augmented Generation system over curated Wikipedia content.
 
-Ask a question about AI, machine learning, deep learning, data science or neural networks.
+Ask a question about: {", ".join(rag.topics())}.
 """)
 
-query = st.text_input("Enter your question", placeholder="e.g., What is machine learning?")
+query = st.text_input("Enter your question", placeholder="Type your question")
 
 if st.button("Search") and query.strip():
     try:

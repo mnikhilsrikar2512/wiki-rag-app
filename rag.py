@@ -1,6 +1,7 @@
 import json
 import os
 from functools import lru_cache
+from urllib.parse import unquote
 
 import faiss
 import requests
@@ -38,6 +39,12 @@ def get_model():
 def load_index():
     with open(CHUNKS_PATH, encoding="utf-8") as f:
         return faiss.read_index(INDEX_PATH), json.load(f)
+
+
+def topics():
+    """The titles of the indexed articles."""
+    urls = dict.fromkeys(c["source"] for c in load_index()[1])
+    return [unquote(u.rsplit("/", 1)[-1]).replace("_", " ") for u in urls]
 
 
 def search(question, k=5):

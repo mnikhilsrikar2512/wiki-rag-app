@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 import auth
 import rag
-from ingest import chunk
+from ingest import article_url, chunk
 from main import app
 
 client = TestClient(app)
@@ -80,3 +80,12 @@ def test_requests_need_a_key_once_keys_are_set(monkeypatch):
 
 def test_very_long_input_is_refused():
     assert client.post("/search", json={"question": "x" * 2001}).status_code == 422
+
+
+def test_articles_by_title_or_link(monkeypatch):
+    assert article_url("Solar power") == "https://en.wikipedia.org/wiki/Solar_power"
+    assert article_url("Café?") == "https://en.wikipedia.org/wiki/Caf%C3%A9%3F"
+    assert article_url("https://hi.wikipedia.org/wiki/X") == "https://hi.wikipedia.org/wiki/X"
+    chunks = [{"text": "", "source": article_url(t)} for t in ("Solar power", "Solar power", "Café?")]
+    monkeypatch.setattr(rag, "load_index", lambda: (None, chunks))
+    assert rag.topics() == ["Solar power", "Café?"]

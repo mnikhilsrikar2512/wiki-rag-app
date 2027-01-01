@@ -1,5 +1,8 @@
 import json
 import re
+import sys
+
+from urllib.parse import quote
 
 import faiss
 import requests
@@ -14,6 +17,13 @@ WIKI_URLS = [
     "https://en.wikipedia.org/wiki/Data_science",
     "https://en.wikipedia.org/wiki/Neural_network",
 ]
+
+
+def article_url(name):
+    """Accepts a link, or a title such as "Solar power"."""
+    if name.startswith("https://"):
+        return name
+    return "https://en.wikipedia.org/wiki/" + quote(name.strip().replace(" ", "_"))
 
 
 def fetch_wiki(url):
@@ -42,9 +52,9 @@ def chunk(text, size=800):
     return chunks
 
 
-def main():
+def main(articles=WIKI_URLS):
     chunks = []
-    for url in WIKI_URLS:
+    for url in map(article_url, articles):
         parts = chunk(fetch_wiki(url))
         chunks.extend({"text": part, "source": url} for part in parts)
         print(f"{url}: {len(parts)} chunks")
@@ -63,4 +73,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or WIKI_URLS)

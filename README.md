@@ -63,7 +63,13 @@ API_KEYS="acme:KEY1,beta:KEY2" uvicorn main:app
 
 ## Use other articles
 
-Edit `WIKI_URLS` in `ingest.py`, then run `python ingest.py` to rebuild the index.
+Rebuild the index for any topic by naming articles, as titles or links:
+
+```bash
+python ingest.py "Solar power" "Wind power" https://en.wikipedia.org/wiki/Electric_battery
+```
+
+This replaces the current index. Without names, it uses `WIKI_URLS` in `ingest.py`.
 
 ## Tests
 
