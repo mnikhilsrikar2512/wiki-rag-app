@@ -2,6 +2,8 @@
 
 Answers questions from the Wikipedia articles you choose, and lists its sources. It runs fully on your computer with a local AI model, so it needs no paid AI service.
 
+![A question about deep learning with its answer](screenshot.png)
+
 ## Features
 
 - **Any topic:** build the index from article titles or links

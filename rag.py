@@ -16,14 +16,13 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
 MAX_DISTANCE = 1.2
 NOT_FOUND = "I could not find this in the indexed Wikipedia articles."
 
-PROMPT = """Answer the question using only the Wikipedia passages below.
-If they do not contain the answer, say: "{not_found}"
-Be clear and concise.
-
-Passages:
+PROMPT = """Passages from Wikipedia:
 {context}
 
-Question: {question}"""
+Question: {question}
+
+Answer the question clearly and concisely, using only the passages above.
+Only if they say nothing that helps, reply with just this sentence: {not_found}"""
 
 
 class LLMError(Exception):
