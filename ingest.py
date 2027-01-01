@@ -1,10 +1,11 @@
-# ingest_wiki.py
+import json
+import re
+
+import faiss
 import requests
 from bs4 import BeautifulSoup
-from sentence_transformers import SentenceTransformer
-import faiss
-import numpy as np
-import os
+
+from rag import CHUNKS_PATH, INDEX_PATH, get_model
 
 WIKI_URLS = [
     "https://en.wikipedia.org/wiki/Artificial_intelligence",
@@ -14,44 +15,52 @@ WIKI_URLS = [
     "https://en.wikipedia.org/wiki/Neural_network",
 ]
 
+
 def fetch_wiki(url):
-    html = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}).text
-    soup = BeautifulSoup(html, "html.parser")
+    response = requests.get(url, headers={"User-Agent": "wiki-rag-app/1.0"}, timeout=30)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
     content = soup.select_one("#mw-content-text") or soup.select_one("main")
     if not content:
         return ""
-    paragraphs = [p.get_text() for p in content.find_all("p") if p.get_text(strip=True)]
-    return "\n".join(paragraphs)
+    for tag in content.select("sup.reference, style, .mwe-math-element"):
+        tag.decompose()
+    paragraphs = [" ".join(p.get_text().split()) for p in content.find_all("p")]
+    return "\n".join(p for p in paragraphs if p)
 
-def chunk(text, size=500):
-    return [text[i:i+size] for i in range(0, len(text), size)]
 
-print("Working directory:", os.getcwd())
+def chunk(text, size=800):
+    """Groups whole sentences into chunks of about `size` characters."""
+    chunks, current = [], ""
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if current and len(current) + len(sentence) + 1 > size:
+            chunks.append(current)
+            current = ""
+        current = f"{current} {sentence}".strip()
+    if current:
+        chunks.append(current)
+    return chunks
 
-all_chunks = []
 
-for url in WIKI_URLS:
-    print(f"Fetching: {url}")
-    text = fetch_wiki(url)
-    if not text.strip():
-        print("  Skipped (no content)")
-        continue
-    parts = chunk(text)
-    all_chunks.extend(parts)
-    print(f"  Chunks added: {len(parts)}")
+def main():
+    chunks = []
+    for url in WIKI_URLS:
+        parts = chunk(fetch_wiki(url))
+        chunks.extend({"text": part, "source": url} for part in parts)
+        print(f"{url}: {len(parts)} chunks")
 
-if not all_chunks:
-    raise RuntimeError("No content was ingested.")
+    if not chunks:
+        raise RuntimeError("No content was ingested.")
 
-print("Total chunks:", len(all_chunks))
+    embeddings = get_model().encode([c["text"] for c in chunks]).astype("float32")
+    index = faiss.IndexFlatL2(embeddings.shape[1])
+    index.add(embeddings)
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
-embeddings = model.encode(all_chunks, convert_to_numpy=True).astype("float32")
+    faiss.write_index(index, INDEX_PATH)
+    with open(CHUNKS_PATH, "w", encoding="utf-8") as f:
+        json.dump(chunks, f, ensure_ascii=False, indent=0)
+    print(f"Saved {len(chunks)} chunks to {INDEX_PATH} and {CHUNKS_PATH}")
 
-index = faiss.IndexFlatL2(embeddings.shape[1])
-index.add(embeddings)
 
-faiss.write_index(index, "wiki.index")
-np.save("wiki_chunks.npy", np.array(all_chunks, dtype=object))
-
-print("Files written: wiki.index, wiki_chunks.npy")
+if __name__ == "__main__":
+    main()
