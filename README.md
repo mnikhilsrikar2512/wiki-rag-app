@@ -52,6 +52,15 @@ uvicorn main:app --reload     # API, with docs at http://127.0.0.1:8000/docs
 
 `POST /search` takes the same request and returns the closest passages without using the LLM.
 
+### Access keys
+
+Set `API_KEYS` to give each customer their own key. Requests must then send it in the `X-API-Key` header, and removing a key ends that customer's access after a restart. Without `API_KEYS` the API is open, so only run it that way on your own computer.
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # makes a key
+API_KEYS="acme:KEY1,beta:KEY2" uvicorn main:app
+```
+
 ## Use other articles
 
 Edit `WIKI_URLS` in `ingest.py`, then run `python ingest.py` to rebuild the index.

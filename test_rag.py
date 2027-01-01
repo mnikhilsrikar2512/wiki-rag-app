@@ -5,6 +5,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
+import auth
 import rag
 from ingest import chunk
 from main import app
@@ -67,3 +68,15 @@ def test_chunks_keep_sentences_whole():
     chunks = chunk(" ".join(sentences), size=100)
     assert " ".join(chunks) == " ".join(sentences)
     assert all(c.endswith(".") and len(c) <= 100 for c in chunks)
+
+
+def test_requests_need_a_key_once_keys_are_set(monkeypatch):
+    monkeypatch.setattr(auth, "API_KEYS", {"acme": "secret-key"})
+    body = {"question": "hi"}
+    assert client.post("/search", json=body).status_code == 401
+    assert client.post("/search", json=body, headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/search", json=body, headers={"X-API-Key": "secret-key"}).status_code == 200
+
+
+def test_very_long_input_is_refused():
+    assert client.post("/search", json={"question": "x" * 2001}).status_code == 422
