@@ -1,13 +1,14 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 import rag
+from auth import customer
 
-app = FastAPI(title="Wiki RAG App")
+app = FastAPI(title="Wiki RAG App", dependencies=[Depends(customer)])
 
 
 class Query(BaseModel):
-    question: str
+    question: str = Field(max_length=2000)
 
 
 @app.post("/ask")
