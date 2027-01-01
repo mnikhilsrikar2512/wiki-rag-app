@@ -1,6 +1,13 @@
 # Wiki RAG App
 
-Answers questions about AI from Wikipedia. It finds the most relevant passages with semantic search, then a local LLM writes an answer from them and lists its sources. No API keys are needed.
+Answers questions from the Wikipedia articles you choose, and lists its sources. It runs fully on your computer with a local AI model, so it needs no paid AI service.
+
+## Features
+
+- **Any topic:** build the index from article titles or links
+- **Answers with sources:** written only from the passages it found
+- **Says when it doesn't know:** off-topic questions never reach the AI
+- **Web page and API:** with optional access keys
 
 The index in this repo covers five articles: Artificial intelligence, Machine learning, Deep learning, Data science and Neural network.
 
@@ -14,7 +21,7 @@ The index in this repo covers five articles: Artificial intelligence, Machine le
 
 ## Setup
 
-Install [Ollama](https://ollama.com) and start it, then:
+Install Python 3.10 or newer and [Ollama](https://ollama.com), start Ollama, then:
 
 ```bash
 git clone https://github.com/mnikhilsrikar2512/wiki-rag-app.git
@@ -31,7 +38,7 @@ To use another model, pull it and set `OLLAMA_MODEL`, for example `OLLAMA_MODEL=
 
 ```bash
 streamlit run Streamlit.py    # web page
-uvicorn main:app --reload     # API, with docs at http://127.0.0.1:8000/docs
+uvicorn main:app              # API, with docs at http://127.0.0.1:8000/docs
 ```
 
 ## API
@@ -50,7 +57,7 @@ uvicorn main:app --reload     # API, with docs at http://127.0.0.1:8000/docs
 }
 ```
 
-`POST /search` takes the same request and returns the closest passages without using the LLM.
+`POST /search` takes the same request and returns the closest passages without using the LLM. Questions can be up to 2,000 characters.
 
 ### Access keys
 
@@ -61,7 +68,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"   # makes a key
 API_KEYS="acme:KEY1,beta:KEY2" uvicorn main:app
 ```
 
-## Use other articles
+## Choose the articles
 
 Rebuild the index for any topic by naming articles, as titles or links:
 
@@ -69,7 +76,7 @@ Rebuild the index for any topic by naming articles, as titles or links:
 python ingest.py "Solar power" "Wind power" https://en.wikipedia.org/wiki/Electric_battery
 ```
 
-This replaces the current index. Without names, it uses `WIKI_URLS` in `ingest.py`.
+This replaces the current index, so restart the app afterwards. Without names, it uses `WIKI_URLS` in `ingest.py`.
 
 ## Tests
 
