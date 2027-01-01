@@ -1,241 +1,74 @@
 # Wiki RAG App
 
-A Retrieval-Augmented Generation (RAG) API built with FastAPI that retrieves knowledge from Wikipedia and generates context-aware AI responses.
+Answers questions about AI from Wikipedia. It finds the most relevant passages with semantic search, then a local LLM writes an answer from them and lists its sources. No API keys are needed.
 
-This project demonstrates how modern AI systems combine semantic search, vector embeddings, and large language models to produce more accurate and grounded answers.
+The index in this repo covers five articles: Artificial intelligence, Machine learning, Deep learning, Data science and Neural network.
 
-Instead of relying only on model training data, the system retrieves relevant information from Wikipedia and uses that context to generate the final response.
+## How it works
 
----
+1. `ingest.py` downloads the articles, splits them into chunks of whole sentences, and stores their embeddings in a FAISS index.
+2. `rag.py` finds the five closest passages to a question and drops any that are off topic.
+3. The LLM, running in Ollama, answers from those passages. If none are close enough, the app says it could not find an answer.
 
-## Project Overview
+`main.py` serves this as an API, and `Streamlit.py` as a web page.
 
-Traditional language models answer questions based only on the data they were trained on. This can lead to hallucinations or outdated information.
+## Setup
 
-Retrieval-Augmented Generation (RAG) solves this problem by retrieving relevant external knowledge before generating an answer.
+Install [Ollama](https://ollama.com) and start it, then:
 
-This application implements a Wikipedia-powered RAG pipeline with the following workflow:
-
-User Question
-↓
-FastAPI Endpoint
-↓
-Wikipedia Content Retrieval
-↓
-Text Chunking
-↓
-Vector Embeddings
-↓
-Similarity Search
-↓
-LLM Context Injection
-↓
-Generated Response
-
-This approach improves response accuracy and allows AI systems to reference real knowledge sources.
-
----
-
-## Features
-
-* High-performance FastAPI API
-* Wikipedia knowledge retrieval
-* Semantic search using vector embeddings
-* Context-aware answer generation
-* Modular and extensible architecture
-* Easy integration with web applications and APIs
-* Scalable design for production systems
-
----
-
-## Project Structure
-
-```
-wiki-rag-app
-│
-├── app
-│   ├── main.py
-│   │   FastAPI application entry point
-│   │
-│   ├── rag_pipeline.py
-│   │   Retrieval and generation logic
-│   │
-│   ├── embeddings.py
-│   │   Embedding model configuration
-│   │
-│   ├── vector_store.py
-│   │   Vector database setup
-│   │
-│   └── wiki_loader.py
-│       Wikipedia document retrieval
-│
-├── requirements.txt
-│   Project dependencies
-│
-├── README.md
-│   Project documentation
-│
-└── .gitignore
-    Git ignored files
-```
-
----
-
-## Installation
-
-### Step 1 — Clone the repository
-
-```
+```bash
 git clone https://github.com/mnikhilsrikar2512/wiki-rag-app.git
 cd wiki-rag-app
-```
-
-### Step 2 — Create a virtual environment
-
-```
 python -m venv venv
-```
-
-### Step 3 — Activate the environment
-
-**Mac / Linux**
-
-```
-source venv/bin/activate
-```
-
-**Windows**
-
-```
-venv\Scripts\activate
-```
-
-### Step 4 — Install dependencies
-
-```
+source venv/bin/activate      # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+ollama pull mistral
 ```
 
----
+To use another model, pull it and set `OLLAMA_MODEL`, for example `OLLAMA_MODEL=phi3:mini`.
 
-## Running the Application
+## Run
 
-Start the FastAPI server
-
-```
-uvicorn app.main:app --reload
-```
-
-The API will be available at
-
-```
-http://127.0.0.1:8000
+```bash
+streamlit run Streamlit.py    # web page
+uvicorn main:app --reload     # API, with docs at http://127.0.0.1:8000/docs
 ```
 
-Interactive API documentation
+## API
 
-```
-http://127.0.0.1:8000/docs
-```
+`POST /ask` returns a written answer with its sources:
 
----
-
-## API Usage
-
-### Endpoint
-
-```
-POST /ask
+```json
+{"question": "What is machine learning?"}
 ```
 
-### Request Example
-
-```
+```json
 {
-  "question": "Who invented the telephone?"
+  "question": "What is machine learning?",
+  "answer": "Machine learning is a field of study in artificial intelligence...",
+  "sources": ["https://en.wikipedia.org/wiki/Machine_learning"]
 }
 ```
 
-### Response Example
+`POST /search` takes the same request and returns the closest passages without using the LLM.
 
+## Use other articles
+
+Edit `WIKI_URLS` in `ingest.py`, then run `python ingest.py` to rebuild the index.
+
+## Tests
+
+The tests need no Ollama, model download or internet:
+
+```bash
+pip install pytest httpx
+python -m pytest
 ```
-{
-  "answer": "Alexander Graham Bell is widely credited with inventing the telephone.",
-  "sources": ["Wikipedia"]
-}
-```
-
----
-
-## Technology Stack
-
-* Python — Core programming language
-* FastAPI — High performance API framework
-* Wikipedia API — Knowledge source
-* Vector embeddings — Semantic search
-* Vector database — Efficient similarity search
-* Large Language Models — Context-aware response generation
-
----
-
-## Example Use Cases
-
-* AI knowledge assistants
-* Enterprise document search
-* Internal company knowledge bases
-* Research assistants
-* Educational Q&A systems
-* Customer support AI tools
-* AI chatbots with grounded knowledge
-
----
-
-## Future Improvements
-
-* Redis caching for faster responses
-* Hybrid search (vector + keyword)
-* Streaming responses
-* Authentication and rate limiting
-* Multiple knowledge sources
-* Docker containerization
-* Frontend user interface
-* Cloud deployment support
-
----
-
-## Deployment Options
-
-This application can be deployed using modern cloud infrastructure such as:
-
-* Docker containers
-* AWS EC2
-* Azure App Service
-* Google Cloud Run
-* Kubernetes clusters
-
----
-
-## Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-2. Create a new branch
-3. Commit your changes
-4. Push the branch
-5. Create a Pull Request
-
----
 
 ## License
 
-This project is distributed under the **MIT License**.
-
----
+The code is distributed under the **MIT License**. The Wikipedia text in `wiki_chunks.json` is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and each passage lists its source article.
 
 ## Author
 
-**Mangalampalli Nikhil Srikar**
-
-GitHub
-[https://github.com/mnikhilsrikar2512](https://github.com/mnikhilsrikar2512)
+**Mangalampalli Nikhil Srikar** · [GitHub](https://github.com/mnikhilsrikar2512)

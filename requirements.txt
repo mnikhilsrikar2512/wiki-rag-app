@@ -1,6 +1,7 @@
+fastapi
+uvicorn
 streamlit
 faiss-cpu
-numpy
 sentence-transformers
 beautifulsoup4
 requests

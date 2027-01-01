@@ -1,32 +1,30 @@
-# main.py
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from sentence_transformers import SentenceTransformer
-import faiss
-import numpy as np
 
-app = FastAPI()
+import rag
 
-# Load index and data
-index = faiss.read_index("wiki.index")
-chunks = np.load("wiki_chunks.npy", allow_pickle=True)
-model = SentenceTransformer("all-MiniLM-L6-v2")
+app = FastAPI(title="Wiki RAG App")
+
 
 class Query(BaseModel):
     question: str
 
-@app.post("/search")
-def search(q: Query):
-    q_emb = model.encode([q.question]).astype("float32")
-    D, I = index.search(q_emb, 5)
 
-    results = [chunks[i] for i in I[0]]
-
-    # Make it feel more "answer-like"
-    combined = "\n\n".join(results)
-
+@app.post("/ask")
+def ask(q: Query):
+    """Answers the question with the local LLM, using the closest Wikipedia passages."""
+    try:
+        answer, matches = rag.answer(q.question)
+    except rag.LLMError as e:
+        raise HTTPException(status_code=503, detail=str(e))
     return {
         "question": q.question,
-        "answer": combined,
-        "matches": results
+        "answer": answer,
+        "sources": list(dict.fromkeys(m["source"] for m in matches)),
     }
+
+
+@app.post("/search")
+def search(q: Query):
+    """Returns the closest Wikipedia passages without using the LLM."""
+    return {"question": q.question, "matches": rag.search(q.question)}
