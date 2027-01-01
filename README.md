@@ -87,9 +87,9 @@ pip install pytest httpx
 python -m pytest
 ```
 
-## License
+## Wikipedia text
 
-The code is distributed under the **MIT License**. The Wikipedia text in `wiki_chunks.json` is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and each passage lists its source article.
+The Wikipedia text in `wiki_chunks.json` is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and each passage lists its source article.
 
 ## Author
 
